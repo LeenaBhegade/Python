@@ -19,6 +19,9 @@ from __future__ import print_function
 
 import numpy as np
 import matplotlib.pyplot as plt
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 class CNN():
 
@@ -68,6 +71,13 @@ class CNN():
         with open(save_path, 'wb') as f:
             pickle.dump(model_dic, f)
 
+        pendo_track.track("cnn_model_saved", {
+            "save_path": save_path,
+            "conv_kernel_size": self.conv1[0],
+            "pooling_size": self.size_pooling1,
+            "model_type": "CNN"
+        })
+
         print('Model saved： %s'% save_path)
 
     @classmethod
@@ -94,6 +104,13 @@ class CNN():
         conv_ins.thre_conv1 = model_dic.get('thre_conv1')
         conv_ins.thre_bp2 = model_dic.get('thre_bp2')
         conv_ins.thre_bp3 = model_dic.get('thre_bp3')
+
+        pendo_track.track("cnn_model_loaded", {
+            "model_path": model_path,
+            "model_type": "CNN",
+            "load_success": True
+        })
+
         return conv_ins
 
 
@@ -264,6 +281,15 @@ class CNN():
             plt.show()
         print('------------------Training Complished---------------------')
         print((' - - Training epoch: ', rp, '     - - Mse: %.6f' % mse))
+
+        pendo_track.track("cnn_training_completed", {
+            "n_repeat": n_repeat,
+            "error_accuracy": error_accuracy,
+            "final_error": float(mse),
+            "num_patterns": patterns,
+            "training_data_size": len(datas_train)
+        })
+
         if draw_e:
             draw_error()
         return mse

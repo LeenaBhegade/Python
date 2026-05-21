@@ -6,6 +6,8 @@
 import os
 import sys
 import argparse
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 class FileSplitter(object):
     BLOCK_FILENAME_FORMAT = 'block_{0}.dat'
@@ -124,6 +126,13 @@ class ExternalSort(object):
         merger.merge(splitter.get_block_filenames(), filename + '.out', buffer_size)
 
         splitter.cleanup()
+
+        pendo_track.track("external_sort_completed", {
+            "input_filename": filename,
+            "output_filename": filename + ".out",
+            "block_size": self.block_size,
+            "num_blocks": num_blocks
+        })
 
     def get_number_blocks(self, filename, block_size):
         return (os.stat(filename).st_size / block_size) + 1

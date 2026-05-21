@@ -26,6 +26,9 @@ e.g. python tabu_search.py -f tabudata2.txt -i 4 -s 3
 import copy
 import argparse
 import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 
 def generate_neighbours(path):
@@ -226,6 +229,18 @@ def tabu_search(first_solution, distance_of_first_solution, dict_of_neighbours, 
             tabu_list.pop(0)
 
         count = count + 1
+
+    cost_improvement = 0.0
+    if distance_of_first_solution > 0:
+        cost_improvement = round((distance_of_first_solution - best_cost) / distance_of_first_solution * 100, 2)
+    pendo_track.track("tabu_search_optimization_completed", {
+        "num_cities": len(first_solution) - 1,
+        "num_iterations": iters,
+        "tabu_list_size": size,
+        "best_cost": best_cost,
+        "initial_cost": distance_of_first_solution,
+        "cost_improvement_percent": cost_improvement
+    })
 
     return best_solution_ever, best_cost
 

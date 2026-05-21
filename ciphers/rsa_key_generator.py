@@ -1,6 +1,8 @@
 from __future__ import print_function
 import random, sys, os
 import rabin_miller as rabinMiller, cryptomath_module as cryptoMath
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 def main():
     print('Making key files...')
@@ -41,6 +43,13 @@ def makeKeyFiles(name, keySize):
     print('Writing private key to file %s_privkey.txt...' % name)
     with open('%s_privkey.txt' % name, 'w') as fo:
         fo.write('%s,%s,%s' % (keySize, privateKey[0], privateKey[1]))
+
+    pendo_track.track("rsa_key_pair_generated", {
+        "key_size_bits": keySize,
+        "key_pair_name": name,
+        "pub_key_filename": "%s_pubkey.txt" % name,
+        "priv_key_filename": "%s_privkey.txt" % name
+    })
 
 if __name__ == '__main__':
     main()

@@ -1,5 +1,7 @@
 from __future__ import print_function
 import sys, rsa_key_generator as rkg, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 DEFAULT_BLOCK_SIZE = 128
 BYTE_SIZE = 256
@@ -101,6 +103,15 @@ def encryptAndWriteToFile(messageFilename, keyFilename, message, blockSize=DEFAU
     fo = open(messageFilename, 'w')
     fo.write(encryptedContent)
     fo.close()
+
+    pendo_track.track("rsa_encryption_completed", {
+        "message_length": len(message),
+        "block_size": blockSize,
+        "key_size_bits": keySize,
+        "output_filename": messageFilename,
+        "operation_type": "encrypt"
+    })
+
     return encryptedContent
 
 
@@ -119,7 +130,17 @@ def readFromFileAndDecrypt(messageFilename, keyFilename):
     for block in encryptedMessage.split(','):
         encryptedBlocks.append(int(block))
 
-    return decryptMessage(encryptedBlocks, messageLength, (n, d), blockSize)
+    decrypted = decryptMessage(encryptedBlocks, messageLength, (n, d), blockSize)
+
+    pendo_track.track("rsa_decryption_completed", {
+        "message_length": messageLength,
+        "block_size": blockSize,
+        "key_size_bits": keySize,
+        "input_filename": messageFilename,
+        "operation_type": "decrypt"
+    })
+
+    return decrypted
 
 if __name__ == '__main__':
     main()

@@ -9,6 +9,9 @@
 """
 
 from ftplib import FTP
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 ftp = FTP('xxx.xxx.x.x')  # Enter the ip address or the domain name here
 ftp.login(user='username', passwd='password')
 ftp.cwd('/Enter the directory here/')
@@ -25,6 +28,13 @@ def ReceiveFile():
 	ftp.quit()
 	LocalFile.close()
 
+	pendo_track.track("ftp_file_transferred", {
+		"server_address": "xxx.xxx.x.x",
+		"operation_type": "receive",
+		"filename": FileName,
+		"transfer_success": True
+	})
+
 """
 	The file which will be sent via the FTP server
 	The file send will be send to the current working directory
@@ -34,3 +44,10 @@ def SendFile():
 	FileName = 'example.txt'   """ Enter the name of the file """
 	ftp.storbinary('STOR ' + FileName, open(FileName, 'rb'))
 	ftp.quit()
+
+	pendo_track.track("ftp_file_transferred", {
+		"server_address": "xxx.xxx.x.x",
+		"operation_type": "send",
+		"filename": FileName,
+		"transfer_success": True
+	})

@@ -1,4 +1,7 @@
 from __future__ import print_function
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+import pendo_track
 
 def printDist(dist, V):
 	print("\nVertex Distance")
@@ -12,7 +15,8 @@ def printDist(dist, V):
 def BellmanFord(graph, V, E, src):
 	mdist=[float('inf') for i in range(V)]
 	mdist[src] = 0.0
-	
+	has_negative_cycle = False
+
 	for i in range(V-1):
 		for j in range(V):
 			u = graph[j]["src"]
@@ -20,16 +24,30 @@ def BellmanFord(graph, V, E, src):
 			w = graph[j]["weight"]
 
 			if mdist[u] != float('inf') and mdist[u] + w < mdist[v]:
-				mdist[v] = mdist[u] + w 
+				mdist[v] = mdist[u] + w
 	for j in range(V):
 			u = graph[j]["src"]
 			v = graph[j]["dst"]
 			w = graph[j]["weight"]
 
 			if mdist[u] != float('inf') and mdist[u] + w < mdist[v]:
+				has_negative_cycle = True
 				print("Negative cycle found. Solution not possible.")
+				pendo_track.track("bellman_ford_completed", {
+					"num_vertices": V,
+					"num_edges": E,
+					"source_vertex": src,
+					"has_negative_cycle": True
+				})
 				return
-	
+
+	pendo_track.track("bellman_ford_completed", {
+		"num_vertices": V,
+		"num_edges": E,
+		"source_vertex": src,
+		"has_negative_cycle": False
+	})
+
 	printDist(mdist, V)	
 
 			

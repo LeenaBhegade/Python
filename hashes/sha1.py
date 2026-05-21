@@ -27,6 +27,9 @@ import argparse
 import struct
 import hashlib #hashlib is only used inside the Test class
 import unittest
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 
 class SHA1Hash:
@@ -109,7 +112,14 @@ class SHA1Hash:
                  self.h[2] + c & 0xffffffff,\
                  self.h[3] + d & 0xffffffff,\
                  self.h[4] + e & 0xffffffff
-        return '%08x%08x%08x%08x%08x' %tuple(self.h)
+        hash_result = '%08x%08x%08x%08x%08x' %tuple(self.h)
+
+        pendo_track.track("sha1_hash_computed", {
+            "input_length": len(self.data),
+            "hash_output": hash_result
+        })
+
+        return hash_result
 
 
 class SHA1HashTest(unittest.TestCase):

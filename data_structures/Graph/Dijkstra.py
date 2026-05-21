@@ -1,4 +1,7 @@
 from __future__ import print_function
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+import pendo_track
 
 def printDist(dist, V):
 	print("\nVertex Distance")
@@ -33,9 +36,15 @@ def Dijkstra(graph, V, src):
 
 	
 
-	printDist(mdist, V)	
+	printDist(mdist, V)
 
-			
+	pendo_track.track("dijkstra_shortest_path_computed", {
+		"num_vertices": V,
+		"source_vertex": src,
+		"algorithm_variant": "adjacency_matrix"
+	})
+
+
 
 #MAIN
 V = int(input("Enter number of vertices: "))

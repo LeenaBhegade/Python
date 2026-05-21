@@ -12,6 +12,9 @@
 from __future__ import print_function
 
 import random
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 
 class Perceptron:
@@ -55,6 +58,15 @@ class Perceptron:
             if erro == False:
                 print(('\nEpoch:\n',epoch_count))
                 print('------------------------\n')
+
+                pendo_track.track("perceptron_training_completed", {
+                    "epochs_until_convergence": epoch_count,
+                    "learning_rate": self.learn_rate,
+                    "num_training_samples": self.number_sample,
+                    "num_features": self.col_sample,
+                    "final_bias": float(self.weight[0])
+                })
+
             #if epoch_count > self.epoch_number or not erro:
                 break
 
@@ -65,6 +77,13 @@ class Perceptron:
             u = u + self.weight[i] * sample[i]
 
         y = self.sign(u)
+
+        classification_result = "P1" if y == -1 else "P2"
+        pendo_track.track("perceptron_classification_executed", {
+            "num_input_features": self.col_sample,
+            "classification_result": classification_result,
+            "input_values": str(sample[1:])
+        })
 
         if  y == -1:
             print(('Sample: ', sample))

@@ -1,5 +1,8 @@
 """example of simple chaos machine"""
 from __future__ import print_function
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 try:
   input = raw_input  # Python 2
@@ -96,7 +99,13 @@ message = random.sample(range(0xFFFFFFFF), 100)
 for chunk in message:
   push(chunk)
 
-# for controlling 
+pendo_track.track("chaos_machine_executed", {
+    "buffer_size": m,
+    "num_iterations": len(message),
+    "input_data": "random_sample_100"
+})
+
+# for controlling
 inp = ""
 
 # Pulling Data (Output)
