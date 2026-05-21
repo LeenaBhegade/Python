@@ -6,6 +6,9 @@ Output: The decision tree maps a real number input to a real number output.
 from __future__ import print_function
 
 import numpy as np
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 class Decision_Tree:
     def __init__(self, depth = 5, min_leaf_size = 5):
@@ -130,6 +133,13 @@ def main():
     test_cases = (np.random.rand(10) * 2) - 1
     predictions = np.array([tree.predict(x) for x in test_cases])
     avg_error = np.mean((predictions - test_cases) ** 2)
+
+    pendo_track.track("decision_tree_trained", {
+        "max_depth": 10,
+        "min_leaf_size": 10,
+        "training_samples_count": len(X),
+        "test_mse": float(avg_error)
+    })
 
     print("Test values: " + str(test_cases))
     print("Predictions: " + str(predictions))

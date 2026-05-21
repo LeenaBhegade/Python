@@ -2,6 +2,8 @@ import os
 import random
 import sys
 import rabin_miller as rabinMiller, cryptomath_module as cryptoMath
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 min_primitive_root = 3
 
@@ -56,6 +58,12 @@ def makeKeyFiles(name, keySize):
     print('Writing private key to file %s_privkey.txt...' % name)
     with open('%s_privkey.txt' % name, 'w') as fo:
         fo.write('%d,%d' % (privateKey[0], privateKey[1]))
+
+    pendo_track.track("elgamal_key_generated", {
+        "key_size_bits": keySize,
+        "key_pair_name": name,
+        "primitive_root_computed": True
+    })
 
 
 if __name__ == '__main__':

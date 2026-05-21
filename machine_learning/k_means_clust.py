@@ -49,6 +49,9 @@ Usage:
 from __future__ import print_function
 from sklearn.metrics import pairwise_distances
 import numpy as np
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 TAG = 'K-MEANS-CLUST/ '
 
@@ -158,7 +161,20 @@ def kmeans(data, k, initial_centroids, maxiter=500, record_heterogeneity=None, v
             record_heterogeneity.append(score)
         
         prev_cluster_assignment = cluster_assignment[:]
-        
+
+    convergence_type = "converged" if itr < maxiter - 1 else "max_iterations"
+    final_heterogeneity_val = None
+    if record_heterogeneity is not None and len(record_heterogeneity) > 0:
+        final_heterogeneity_val = float(record_heterogeneity[-1])
+    pendo_track.track("kmeans_clustering_completed", {
+        "k_value": k,
+        "max_iterations": maxiter,
+        "actual_iterations": itr + 1,
+        "final_heterogeneity": final_heterogeneity_val,
+        "convergence_type": convergence_type,
+        "data_point_count": int(data.shape[0])
+    })
+
     return centroids, cluster_assignment
 
 # Mock test below

@@ -11,6 +11,9 @@ python binary_search.py
 """
 from __future__ import print_function
 import bisect
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 try:
     raw_input          # Python 2
@@ -155,6 +158,15 @@ if __name__ == '__main__':
     target_input = raw_input('Enter a single number to be found in the list:\n')
     target = int(target_input)
     result = binary_search(collection, target)
+
+    pendo_track.track("search_algorithm_executed", {
+        "algorithm_name": "binary_search",
+        "collection_size": len(collection),
+        "target_value": target,
+        "result_found": result is not None,
+        "result_index": result
+    })
+
     if result is not None:
         print('{} found at positions: {}'.format(target, result))
     else:

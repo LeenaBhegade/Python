@@ -18,6 +18,9 @@ Date: 2017.11.23
 
 import numpy as np
 import matplotlib.pyplot as plt
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 
 def sigmoid(x):
@@ -148,6 +151,13 @@ class BPNN():
 
             if mse < self.accuracy:
                 print('----达到精度----')
+                pendo_track.track("neural_network_training_completed", {
+                    "num_layers": len(self.layers),
+                    "target_accuracy": self.accuracy,
+                    "final_mse": float(mse),
+                    "rounds_completed": round_i + 1,
+                    "accuracy_achieved": True
+                })
                 return mse
 
     def cal_loss(self,ydata,ydata_):

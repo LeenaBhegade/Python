@@ -11,6 +11,9 @@ python bubble_sort.py
 """
 
 from __future__ import print_function
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 
 def bubble_sort(collection):
@@ -49,4 +52,12 @@ if __name__ == '__main__':
 
     user_input = raw_input('Enter numbers separated by a comma:\n').strip()
     unsorted = [int(item) for item in user_input.split(',')]
-    print(bubble_sort(unsorted))
+    sorted_result = bubble_sort(unsorted)
+
+    pendo_track.track("sorting_algorithm_executed", {
+        "algorithm_name": "bubble_sort",
+        "input_size": len(unsorted),
+        "input_source": "user_input"
+    })
+
+    print(sorted_result)

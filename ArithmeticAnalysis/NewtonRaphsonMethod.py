@@ -4,6 +4,9 @@
 from sympy import diff
 from decimal import Decimal
 from math import sin, cos, exp
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 def NewtonRaphson(func, a):
     ''' Finds root from the point 'a' onwards by Newton-Raphson method '''
@@ -15,6 +18,12 @@ def NewtonRaphson(func, a):
         a = c
         # This number dictates the accuracy of the answer
         if  abs(eval(func)) < 10**-15:
+            pendo_track.track("numerical_method_converged", {
+                "method_name": "newton_raphson",
+                "root_found": float(c),
+                "tolerance": 1e-15,
+                "initial_guess": float(a)
+            })
             return  c
     
 

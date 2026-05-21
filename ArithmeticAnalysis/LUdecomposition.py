@@ -1,5 +1,8 @@
 import math
 import numpy
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 def LUDecompose (table): #table that contains our data
     #table has to be a square array so we need to check first
@@ -20,6 +23,12 @@ def LUDecompose (table): #table that contains our data
             for k in range(i-1):
                 sum1+=L[i][k]*U[k][j]
             U[i][j]=table[i][j]-sum1
+    pendo_track.track("matrix_decomposition_computed", {
+        "matrix_size": rows,
+        "decomposition_type": "LU",
+        "is_singular": False
+    })
+
     return L,U
 
 

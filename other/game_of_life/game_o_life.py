@@ -28,7 +28,9 @@ Game-Of-Life Rules:
  comes a live cell, as if by reproduction.
  '''
 import numpy as np
-import random, time, sys
+import random, time, sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+import pendo_track
 from matplotlib import pyplot as plt
 import matplotlib.animation as animation
 from matplotlib.colors import ListedColormap
@@ -107,12 +109,22 @@ if __name__=='__main__':
     fig, ax = plt.subplots()
     fig.show() 
     cmap = ListedColormap(['w','k'])
+    generation = 0
     try:
         while True:
-            c = run(c)            
+            c = run(c)
+            generation += 1
+
+            live_cells = sum(cell for row in c for cell in row)
+            pendo_track.track("game_of_life_simulation_run", {
+                "canvas_size": canvas_size,
+                "generation_number": generation,
+                "live_cell_count": live_cells
+            })
+
             ax.matshow(c,cmap=cmap)
             fig.canvas.draw()
-            ax.cla() 
+            ax.cla()
     except KeyboardInterrupt:
         # do nothing.
         pass

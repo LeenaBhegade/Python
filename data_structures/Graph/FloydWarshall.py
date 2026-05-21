@@ -1,4 +1,7 @@
 from __future__ import print_function
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+import pendo_track
 
 def printDist(dist, V):
 	print("\nThe shortest path matrix using Floyd Warshall algorithm\n")
@@ -25,9 +28,13 @@ def FloydWarshall(graph, V):
 				if dist[i][k]!=float('inf') and dist[k][j]!=float('inf') and dist[i][k]+dist[k][j] < dist[i][j]:
 					dist[i][j] = dist[i][k] + dist[k][j]
 
-	printDist(dist, V)	
+	printDist(dist, V)
 
-			
+	pendo_track.track("floyd_warshall_completed", {
+		"num_vertices": V
+	})
+
+
 
 #MAIN
 V = int(input("Enter number of vertices: "))

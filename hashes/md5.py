@@ -1,5 +1,8 @@
 from __future__ import print_function
 import math
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 def rearrange(bitString32):
 	"""[summary]
@@ -143,6 +146,12 @@ def md5me(testString):
 		d0 = sum32(d0, D)
 
 	digest = reformatHex(a0) + reformatHex(b0) + reformatHex(c0) + reformatHex(d0)
+
+	pendo_track.track("md5_hash_computed", {
+		"input_length": len(testString),
+		"hash_output": digest
+	})
+
 	return digest
 
 def test():

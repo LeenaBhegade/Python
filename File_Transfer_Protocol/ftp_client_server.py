@@ -1,6 +1,9 @@
 # server
 
 import socket                   # Import socket module
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 port = 60000                    # Reserve a port for your service.
 s = socket.socket()             # Create a socket object
@@ -26,6 +29,14 @@ while True:
     f.close()
 
     print('Done sending')
+
+    pendo_track.track("socket_file_transfer_completed", {
+        "server_host": host,
+        "server_port": port,
+        "filename": filename,
+        "chunk_size": 1024
+    })
+
     conn.send('Thank you for connecting')
     conn.close()
 

@@ -1,6 +1,9 @@
 """
 Given weights and values of n items, put these items in a knapsack of capacity W to get the maximum total value in the knapsack.
 """
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 def MF_knapsack(i,wt,val,j):
     '''
     This code involves the concept of memory functions. Here we solve the subproblems which are needed
@@ -25,6 +28,13 @@ def knapsack(W, wt, val, n):
                 dp[i][w] = max(val[i-1]+dp[i-1][w-wt[i-1]],dp[i-1][w])
             else:
                 dp[i][w] = dp[i-1][w]
+
+    pendo_track.track("dp_problem_solved", {
+        "problem_type": "knapsack",
+        "input_size": n,
+        "optimal_value": dp[n][w],
+        "algorithm_variant": "bottom_up_dp"
+    })
 
     return dp[n][w]
 

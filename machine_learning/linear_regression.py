@@ -11,6 +11,9 @@ from __future__ import print_function
 
 import requests
 import numpy as np
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import pendo_track
 
 
 def collect_dataset():
@@ -28,6 +31,15 @@ def collect_dataset():
         data.append(item)
     data.pop(0)  # This is for removing the labels from the list
     dataset = np.matrix(data)
+
+    pendo_track.track("dataset_downloaded", {
+        "source_url": "github.com/yashLadha/The_Math_of_Intelligence",
+        "dataset_name": "ADRvsRating",
+        "num_records": len(data),
+        "num_features": len(data[0]) if data else 0,
+        "download_success": True
+    })
+
     return dataset
 
 
@@ -81,11 +93,24 @@ def run_linear_regression(data_x, data_y):
 
     theta = np.zeros((1, no_features))
 
+    initial_error = None
     for i in range(0, iterations):
         theta = run_steep_gradient_descent(data_x, data_y,
                                            len_data, alpha, theta)
         error = sum_of_square_error(data_x, data_y, len_data, theta)
+        if initial_error is None:
+            initial_error = float(error)
         print('At Iteration %d - Error is %.5f ' % (i + 1, error))
+
+    pendo_track.track("ml_model_trained", {
+        "algorithm_type": "linear_regression",
+        "iterations_count": iterations,
+        "learning_rate": alpha,
+        "initial_error": initial_error,
+        "final_error": float(error),
+        "dataset_name": "ADRvsRating",
+        "num_data_points": int(data_x.shape[0])
+    })
 
     return theta
 
